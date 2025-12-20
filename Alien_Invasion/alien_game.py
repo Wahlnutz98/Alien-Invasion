@@ -51,7 +51,7 @@ class AlienInvasion:
 
             # Makes the most recently drawn screen visible.
             pygame.display.flip()
-            self.clock.tick(5_000)
+            self.clock.tick(500) # FPS change
 
     def _check_events(self):
         # Watches for keyboard and mouse inputs
@@ -77,12 +77,13 @@ class AlienInvasion:
 
             # Finished Row; Reset x and increment y
             current_x = alien_width
-            current_y = 2 * alien_height
+            current_y += 2 * alien_height
 
     def _create_alien(self, x_position, y_position):
         """Create an alien and place it in a row."""
         new_alien = Alien(self)
         new_alien.x = x_position
+        new_alien.y = y_position
         new_alien.rect.x = x_position
         new_alien.rect.y = y_position
         self.aliens.add(new_alien)
