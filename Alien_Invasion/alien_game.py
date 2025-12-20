@@ -5,6 +5,8 @@ import pygame
 from settings import Settings
 from ship import Ship
 from bullet import Bullet
+from alien import Alien
+
 
 
 
@@ -20,6 +22,17 @@ class AlienInvasion:
         pygame.display.set_caption("Alien Invasion!")
         self.ship = Ship(self)
         self.bullets = pygame.sprite.Group()
+        self.aliens = pygame.sprite.Group()
+
+
+        self._create_fleet()
+
+    def _create_fleet(self):
+        """Creates a fleet of aliens"""
+
+        # Make an alien
+        alien = Alien(self)
+        self.aliens.add(alien)
 
 
 
@@ -38,7 +51,7 @@ class AlienInvasion:
 
             # Makes the most recently drawn screen visible.
             pygame.display.flip()
-            self.clock.tick(2500)
+            self.clock.tick(5_000)
 
     def _check_events(self):
         # Watches for keyboard and mouse inputs
@@ -50,6 +63,20 @@ class AlienInvasion:
             elif event.type == pygame.KEYUP:
                  self._check_key_up_events(event)
 
+    def _create_fleet(self):
+        """Create the fleet of aliens"""
+        alien = Alien(self)
+        alien_width = alien.rect.width
+
+        current_x = alien_width
+        while current_x < (self.settings.screen_width - 2 * alien_width):
+            new_alien = Alien(self)
+            new_alien.x = current_x
+            new_alien.rect.x = current_x
+            self.aliens.add(new_alien)
+            current_x += 2 * alien_width
+
+
     def _check_key_down_events(self, event):
         """respond to key press down"""
         if event.key == pygame.K_RIGHT:
@@ -58,7 +85,7 @@ class AlienInvasion:
             self.ship.moving_left = True
         elif event.key == pygame.K_q:
             sys.exit()
-        elif event.key == pygame.K_SPACE: # To improve later allow spacebar to be held and shoot.
+        elif event.key == pygame.K_SPACE: # To improve later allow space bar to be held and shoot.
             self._fire_bullet()
 
     def _fire_bullet(self):
@@ -88,6 +115,7 @@ class AlienInvasion:
             bullet.draw_bullet()
 
         self.ship.blitme()
+        self.aliens.draw(self.screen)
 
         pygame.display.flip()
 
