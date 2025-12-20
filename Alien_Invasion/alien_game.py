@@ -1,14 +1,13 @@
 # Space invaders game guided by the book "Python Crash Course".
 
 import sys
+from time import sleep
 import pygame
 from settings import Settings
 from ship import Ship
 from bullet import Bullet
 from alien import Alien
-
-
-
+from game_stats import GameStats
 
 class AlienInvasion:
     """ Class to manage game behavior and assets"""
@@ -17,26 +16,28 @@ class AlienInvasion:
         pygame.init()
         self.clock = pygame.time.Clock()
         self.settings = Settings()
-
         self.screen = pygame.display.set_mode((self.settings.screen_width, self.settings.screen_height))
         pygame.display.set_caption("Alien Invasion!")
+        self.stats = GameStats(self)
         self.ship = Ship(self)
         self.bullets = pygame.sprite.Group()
         self.aliens = pygame.sprite.Group()
-
         self._create_fleet()
+        self.game_active = True
 
 
     def run_game(self):
         """Star the main loop for the game!"""
         while True:
             self._check_events()
-            self.ship.update()
-            self.bullets.update()
-            self._update_screen()
-            self._update_bullets()
-            self._update_aliens()
 
+            if self.game_active:
+                self.ship.update()
+                self.bullets.update()
+                self._update_bullets()
+                self._update_aliens()
+
+            self._update_screen()
             self.clock.tick(500) # FPS change
 
     def _check_events(self):
@@ -48,6 +49,24 @@ class AlienInvasion:
                 self._check_key_down_events(event)
             elif event.type == pygame.KEYUP:
                 self._check_key_up_events(event)
+
+    def _ship_hit(self):
+        """responds to ship being hit by alien"""
+        if self.stats.ships_left > 0:
+            self.stats.ships_left -= 1
+            # Pause after collision
+            sleep(0.5)
+        else:
+            self.game_active = False
+
+
+        # Clears board
+        self.bullets.empty()
+        self.aliens.empty()
+
+        # Create a new ship and aliens after ship collision
+        self._create_fleet()
+        self.ship.center_ship()
 
     def _create_fleet(self):
         """Create the fleet of aliens"""
@@ -84,6 +103,13 @@ class AlienInvasion:
         for alien in self.aliens.sprites():
             alien.rect.y += self.settings.fleet_drop_speed
         self.settings.fleet_direction *= -1
+
+    def _check_aliens_bottom(self):
+        """Check if any aliens made it to the bottom of the screen"""
+        for alien in self.aliens.sprites():
+            if alien.rect.bottom >= self.settings.screen_height:
+                self._ship_hit()
+                break
 
     def _check_key_down_events(self, event):
         """respond to key press down"""
@@ -130,6 +156,13 @@ class AlienInvasion:
         """Updates the positions of aliens in the fleet"""
         self._check_fleet_edges()
         self.aliens.update()
+
+        # Look for ship & Alien collision
+        if pygame.sprite.spritecollideany(self.ship, self.aliens):
+            self._ship_hit()
+
+        # Checks for aliens at bottom of screen.
+        self._check_aliens_bottom()
 
 
     def _update_screen(self):
