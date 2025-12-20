@@ -43,7 +43,6 @@ class Settings:
         # Score settings
          self.alien_points = 50
 
-
     def increase_speed(self):
         """Increases speed settings"""
         self.ship_speed *= self.speedup_scale

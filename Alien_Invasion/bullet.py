@@ -3,8 +3,6 @@
 import pygame
 from pygame.sprite import Sprite
 
-
-
 class Bullet(Sprite):
 
     def __init__(self, ai_game):
@@ -30,4 +28,3 @@ class Bullet(Sprite):
     def draw_bullet(self):
         """Draw a bullet on the screen"""
         pygame.draw.rect(self.screen, self.color, self.rect)
-

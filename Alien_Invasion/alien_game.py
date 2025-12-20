@@ -12,7 +12,6 @@ from button import Button
 from scoreboard import ScoreBoard
 
 
-
 class AlienInvasion:
     """ Class to manage game behavior and assets"""
 
@@ -30,7 +29,6 @@ class AlienInvasion:
         self._create_fleet()
         self.game_active = False
         self.play_button = Button(self, "Play")
-
 
 
     def run_game(self):
@@ -211,13 +209,10 @@ class AlienInvasion:
         self.sb.show_score()
 
 
-
         if not self.game_active:
             self.play_button.draw_button()
 
-
         pygame.display.flip()
-
 
 if __name__ == '__main__':
     ai = AlienInvasion()
