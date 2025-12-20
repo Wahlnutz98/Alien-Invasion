@@ -24,17 +24,13 @@ class AlienInvasion:
         self.bullets = pygame.sprite.Group()
         self.aliens = pygame.sprite.Group()
 
-
         self._create_fleet()
 
     def _create_fleet(self):
         """Creates a fleet of aliens"""
-
         # Make an alien
         alien = Alien(self)
         self.aliens.add(alien)
-
-
 
     def run_game(self):
         """Star the main loop for the game!"""
@@ -44,6 +40,7 @@ class AlienInvasion:
             self.bullets.update()
             self._update_screen()
             self._update_bullets()
+            self._update_aliens()
 
             # Fills the screen with the selected RBG colors in the self.bg_color in the INIT method
             self.screen.fill(self.settings.bg_color)
@@ -51,7 +48,7 @@ class AlienInvasion:
 
             # Makes the most recently drawn screen visible.
             pygame.display.flip()
-            self.clock.tick(500) # FPS change
+            self.clock.tick(5_000) # FPS change
 
     def _check_events(self):
         # Watches for keyboard and mouse inputs
@@ -88,6 +85,16 @@ class AlienInvasion:
         new_alien.rect.y = y_position
         self.aliens.add(new_alien)
 
+    def _check_fleet_edges(self):
+         for alien in self.aliens.sprites():
+             if alien.check_edges():
+                 self._change_fleet_direction()
+                 break
+
+    def _change_fleet_direction(self):
+        for alien in self.aliens.sprites():
+            alien.rect.y += self.settings.fleet_drop_speed
+        self.settings.fleet_direction *= 1
 
     def _check_key_down_events(self, event):
         """respond to key press down"""
@@ -119,6 +126,12 @@ class AlienInvasion:
         for bullet in self.bullets.copy():
             if bullet.rect.bottom <= 0:
                 self.bullets.remove(bullet)
+
+    def _update_aliens(self):
+        """Updates the positions of aliens in the fleet"""
+        self._check_fleet_edges()
+        self.aliens.update()
+
 
     def _update_screen(self):
         """Updates images on the screen and flip to new screen"""
