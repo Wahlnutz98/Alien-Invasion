@@ -21,13 +21,19 @@ class AlienInvasion:
         self.settings = Settings()
         self.screen = pygame.display.set_mode((self.settings.screen_width, self.settings.screen_height))
         pygame.display.set_caption("Alien Invasion!")
+
+        # Scoreboard instance creation
         self.stats = GameStats(self)
         self.sb = ScoreBoard(self)
         self.ship = Ship(self)
         self.bullets = pygame.sprite.Group()
         self.aliens = pygame.sprite.Group()
         self._create_fleet()
+
+        # Start game in inactive state until user presses "Play"
         self.game_active = False
+
+        # Play button
         self.play_button = Button(self, "Play")
 
 
@@ -43,7 +49,7 @@ class AlienInvasion:
                 self._update_aliens()
 
             self._update_screen()
-            self.clock.tick(500) # FPS change
+            self.clock.tick(200) # FPS change
 
     def _check_events(self):
         # Watches for keyboard and mouse inputs
@@ -59,42 +65,51 @@ class AlienInvasion:
                 self._check_key_up_events(event)
 
     def _check_play_button(self, mouse_pos):
+        """Start a new game when player clicks play"""
         button_clicked = self.play_button.rect.collidepoint(mouse_pos)
         if button_clicked and not self.game_active:
+            # Reset The game
             self.settings.initialize_dynamic_settings()
-            pygame.mouse.set_visible(False)
+
+            # Reset game stats
             self.stats.reset_stats()
             self.sb.prep_score()
             self.sb.prep_level()
             self.sb.prep_ships()
+            self.game_active = True
 
+            # Wipe screen
             self.bullets.empty()
             self.aliens.empty()
 
+            # Create a new fleet & ship.
             self._create_fleet()
             self.ship.center_ship()
 
-            self.game_active = True
+            # Hide the mouse
+            pygame.mouse.set_visible(False)
 
 
     def _ship_hit(self):
         """responds to ship being hit by alien"""
         if self.stats.ships_left > 0:
+            # Decrement ships left and update board
             self.stats.ships_left -= 1
+            self.sb.prep_ships()
+
+            # Clears board
+            self.bullets.empty()
+            self.aliens.empty()
+
+            # Create a new ship and aliens after ship collision
+            self._create_fleet()
+            self.ship.center_ship()
+
             # Pause after collision
             sleep(0.5)
         else:
             self.game_active = False
             pygame.mouse.set_visible(True)
-
-
-        # Clears board
-        self.bullets.empty()
-        self.aliens.empty()
-
-        # Create a new ship and aliens after ship collision
-        self._create_fleet()
-        self.ship.center_ship()
 
     def _create_fleet(self):
         """Create the fleet of aliens"""
@@ -122,10 +137,10 @@ class AlienInvasion:
         self.aliens.add(new_alien)
 
     def _check_fleet_edges(self):
-         for alien in self.aliens.sprites():
-             if alien.check_edges():
-                 self._change_fleet_direction()
-                 break
+        for alien in self.aliens.sprites():
+            if alien.check_edges():
+                self._change_fleet_direction()
+                break
 
     def _change_fleet_direction(self):
         for alien in self.aliens.sprites():
@@ -181,6 +196,11 @@ class AlienInvasion:
             self.sb.prep_score()
             self.sb.check_high_score()
 
+
+        if not self.aliens:
+            self.bullets.empty()
+            self._create_fleet()
+            self.settings.increase_speed()
             self.stats.level += 1
             self.sb.prep_level()
 
@@ -203,17 +223,19 @@ class AlienInvasion:
         self.screen.fill(self.settings.bg_color)
         for bullet in self.bullets.sprites():
             bullet.draw_bullet()
-
         self.ship.blitme()
         self.aliens.draw(self.screen)
+
+        # Draw the scoreboard info
         self.sb.show_score()
 
-
+        # Draw the play button if game is inactive
         if not self.game_active:
             self.play_button.draw_button()
 
         pygame.display.flip()
 
 if __name__ == '__main__':
+    """Make and run the game"""
     ai = AlienInvasion()
     ai.run_game()
