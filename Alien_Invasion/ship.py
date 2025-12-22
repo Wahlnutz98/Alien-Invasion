@@ -12,20 +12,19 @@ class Ship(Sprite):
         self.settings = ai_game.settings
         self.screen_rect = ai_game.screen.get_rect()
 
-        #Load the ship image and get its rect
+        # Load the ship image and get its rect
         self.image = pygame.image.load('images/ship.bmp')
         self.rect = self.image.get_rect()
 
-        #start each new ship at the bottom of the screen
+        # start each new ship at the bottom of the screen
         self.rect.midbottom = self.screen_rect.midbottom
 
         # Store a float for the ship's exact horizontal position
         self.x = float(self.rect.x)
 
-        #Movement flag; start when a ship that's not moving
+        # Movement flag; start when a ship that's not moving
         self.moving_right = False
         self.moving_left = False
-
 
     def update(self):
         """Update the ships moving position based on the moving flag"""

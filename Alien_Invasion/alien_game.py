@@ -36,6 +36,13 @@ class AlienInvasion:
         # Play button
         self.play_button = Button(self, "Play")
 
+        # Firing flag: continuous shooting
+        self.firing = False
+
+        # Firing time spacing
+        self.last_shot_time = 0
+        self.shot_cooldown = 200
+
 
     def run_game(self):
         """Star the main loop for the game!"""
@@ -47,6 +54,12 @@ class AlienInvasion:
                 self.bullets.update()
                 self._update_bullets()
                 self._update_aliens()
+
+            # Firing spaced out to prevent all bullets from being shot instantly.
+            now = pygame.time.get_ticks()
+            if self.firing and (now - self.last_shot_time) >= self.shot_cooldown:
+                self._fire_bullet()
+                self.last_shot_time = now
 
             self._update_screen()
             self.clock.tick(200) # FPS change
@@ -162,15 +175,8 @@ class AlienInvasion:
             self.ship.moving_left = True
         elif event.key == pygame.K_q:
             sys.exit()
-        elif event.key == pygame.K_SPACE: # To improve later allow space bar to be held and shoot.
-            self._fire_bullet()
-
-    def _fire_bullet(self):
-        """Creates a new bullet and adds it to the bullet group"""
-        if len(self.bullets) < self.settings.bullets_allowed:
-            new_bullet = Bullet(self)
-            self.bullets.add(new_bullet)
-
+        elif event.key == pygame.K_SPACE:
+            self.firing = True
 
     def _check_key_up_events(self, event):
         """Respond to key press up"""
@@ -178,6 +184,14 @@ class AlienInvasion:
             self.ship.moving_right = False
         elif event.key == pygame.K_LEFT:
             self.ship.moving_left = False
+        elif event.key == pygame.K_SPACE:
+            self.firing = False
+
+    def _fire_bullet(self):
+        """Creates a new bullet and adds it to the bullet group"""
+        if len(self.bullets) < self.settings.bullets_allowed:
+            new_bullet = Bullet(self)
+            self.bullets.add(new_bullet)
 
     def _update_bullets(self):
         """Updates bullets and gets rid of old off-screen ones"""

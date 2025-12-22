@@ -17,7 +17,7 @@ class Settings:
 
         # Bullet settings
         self.bullet_speed = 1.5
-        self.bullet_width = 3
+        self.bullet_width = 3.5
         self.bullet_height = 15
         self.bullet_color = (60, 60,60)
         self.bullets_allowed = 5
@@ -30,7 +30,7 @@ class Settings:
         self.fleet_direction = 1
 
         # Game speed
-        self.speedup_scale = 1.1
+        self.speedup_scale = 1.3
         self.score_scale = 1.5
         self.initialize_dynamic_settings()
 
