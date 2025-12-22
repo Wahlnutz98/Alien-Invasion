@@ -1,8 +1,6 @@
-
 import pygame.font
 from pygame.sprite import Group
 from ship import Ship
-
 
 class ScoreBoard:
     def __init__(self, ai_game):

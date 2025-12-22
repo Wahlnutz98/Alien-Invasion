@@ -1,5 +1,3 @@
-# game stats
-
 class GameStats:
     """Track stats for alien invasion game"""
 

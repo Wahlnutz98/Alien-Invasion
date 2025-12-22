@@ -1,4 +1,6 @@
-# Space invaders game guided by the book "Python Crash Course".
+# Space invaders game
+# Guided by: "Python Crash Course - 3rd Edition" By Eric Matthes
+# Finished (Without extras) on 12/22/25
 
 import sys
 from time import sleep
@@ -11,10 +13,8 @@ from game_stats import GameStats
 from button import Button
 from scoreboard import ScoreBoard
 
-
 class AlienInvasion:
     """ Class to manage game behavior and assets"""
-
     def __init__(self):
         pygame.init()
         self.clock = pygame.time.Clock()
@@ -42,7 +42,6 @@ class AlienInvasion:
         # Firing time spacing
         self.last_shot_time = 0
         self.shot_cooldown = 200
-
 
     def run_game(self):
         """Star the main loop for the game!"""
@@ -102,7 +101,6 @@ class AlienInvasion:
             # Hide the mouse
             pygame.mouse.set_visible(False)
 
-
     def _ship_hit(self):
         """responds to ship being hit by alien"""
         if self.stats.ships_left > 0:
@@ -128,7 +126,6 @@ class AlienInvasion:
         """Create the fleet of aliens"""
         alien = Alien(self)
         alien_width, alien_height = alien.rect.size
-
 
         current_x, current_y = alien_width, alien_height
         while current_y < (self.settings.screen_height - 3 * alien_height):
@@ -210,14 +207,12 @@ class AlienInvasion:
             self.sb.prep_score()
             self.sb.check_high_score()
 
-
         if not self.aliens:
             self.bullets.empty()
             self._create_fleet()
             self.settings.increase_speed()
             self.stats.level += 1
             self.sb.prep_level()
-
 
     def _update_aliens(self):
         """Updates the positions of aliens in the fleet"""
@@ -230,7 +225,6 @@ class AlienInvasion:
 
         # Checks for aliens at bottom of screen.
         self._check_aliens_bottom()
-
 
     def _update_screen(self):
         """Updates images on the screen and flip to new screen"""

@@ -1,5 +1,3 @@
-#Settings for alien_game
-
 class Settings:
     """Class to manage settings in alien_game.py"""
 

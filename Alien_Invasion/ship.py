@@ -1,7 +1,6 @@
 import pygame
 from pygame.sprite import Sprite
 
-
 class Ship(Sprite):
     """Manages the ship in alien_game"""
 
